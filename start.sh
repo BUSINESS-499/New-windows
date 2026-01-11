@@ -1,14 +1,20 @@
 #!/bin/bash
-# Create the storage folder if it doesn't exist
+# Create storage
 mkdir -p /workspaces/windows-storage
 
-# Run the Windows container with optimized space settings
-sudo docker run -it --rm \
-    --device=/dev/kvm \
-    --cap-add NET_ADMIN \
-    -e DISK_SIZE=40G \
-    -e RAM_SIZE=8G \
-    -p 8006:8006 \
-    -p 3389:3389 \
-    -v /workspaces/windows-storage:/storage \
-    dockurr/windows
+# Run Windows 11 with MAX 8GB RAM
+# Includes 'virtio-balloon' to help memory management
+sudo docker run -it --rm --name windows \
+  --device=/dev/kvm \
+  --cap-add NET_ADMIN \
+  -p 8006:8006 \
+  -p 3389:3389 \
+  -e VERSION="win11" \
+  -e RAM_SIZE="8G" \
+  -e CPU_CORES="4" \
+  -e DISK_SIZE="64G" \
+  -e USERNAME="Docker" \
+  -e PASSWORD="admin123" \
+  -e ARGUMENTS="-device virtio-balloon" \
+  -v /workspaces/windows-storage:/storage \
+  dockurr/windows
